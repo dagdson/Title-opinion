@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LandRe | Title-to-Value Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af', // Indigo 800
+                        secondary: '#475569', // Slate 600
+                        success: '#10b981',
+                        danger: '#ef4444',
+                        warning: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .digital-lock-overlay {
+            background-color: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(2px);
+            z-index: 50;
+        }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans antialiased h-screen flex flex-col">
+
+    <!-- Top Navigation -->
+    <header class="bg-white shadow-sm z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex">
+                    <div class="flex-shrink-0 flex items-center">
+                        <span class="text-2xl font-bold text-primary tracking-tight">LandRe</span>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <span class="text-sm text-gray-500 mr-4">Welcome, Analyst</span>
+                    <div class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-semibold">A</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto p-8 relative">
+        <div class="max-w-7xl mx-auto space-y-8">
+
+            <!-- Dashboard Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Metric 1 -->
+                <div class="bg-white overflow-hidden shadow rounded-lg border-l-4 border-primary">
+                    <div class="px-4 py-5 sm:p-6">
+                        <dt class="text-sm font-medium text-gray-500 truncate">Total Revenue-at-Risk</dt>
+                        <dd class="mt-1 text-3xl font-semibold text-gray-900" id="metric-revenue">$0.00</dd>
+                    </div>
+                </div>
+                <!-- Metric 2 -->
+                <div class="bg-white overflow-hidden shadow rounded-lg border-l-4 border-warning">
+                    <div class="px-4 py-5 sm:p-6">
+                        <dt class="text-sm font-medium text-gray-500 truncate">Statutory Interest Exposure</dt>
+                        <dd class="mt-1 text-3xl font-semibold text-gray-900" id="metric-interest">$0.00</dd>
+                        <p class="mt-2 text-xs text-gray-400">Calculated at 12% (OK) and 18% (ND)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Defect Triage Table -->
+            <div class="bg-white shadow rounded-lg overflow-hidden">
+                <div class="px-4 py-5 border-b border-gray-200 sm:px-6 flex justify-between items-center">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Defect Triage Queue</h3>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        5 Active Items
+                    </span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tract</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">State</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Owner</th>
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Revenue-at-Risk</th>
+                                <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Severity</th>
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200" id="defect-table-body">
+                            <!-- Rows will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- DO Handoff Action -->
+            <div class="flex justify-end pt-4">
+                <button id="generate-tcm-btn" onclick="generateTCM()" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors">
+                    <svg class="h-5 w-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Generate TCM
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Digital Lock Overlay (Hidden by default) -->
+        <div id="digital-lock" class="hidden absolute inset-0 digital-lock-overlay flex items-center justify-center flex-col">
+            <div class="bg-white p-8 rounded-xl shadow-2xl border border-gray-200 text-center max-w-md mx-auto">
+                <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 mb-6">
+                    <svg class="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Digital Lock Active</h2>
+                <p class="text-gray-500 mb-6">TCM has been generated. The workflow is now frozen for Division Order handoff.</p>
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mb-2">
+                    <div class="bg-green-600 h-2.5 rounded-full" style="width: 100%"></div>
+                </div>
+                <p class="text-xs text-gray-400">Session ID: <span class="font-mono">8F3-X92-LRE</span></p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal for Waive (Hidden by default) -->
+    <div id="waive-modal" class="fixed z-50 inset-0 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeModal()"></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
+                <div>
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-yellow-100">
+                        <svg class="h-6 w-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <div class="mt-3 text-center sm:mt-5">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">Waive Defect</h3>
+                        <div class="mt-2">
+                            <p class="text-sm text-gray-500">
+                                Please provide a rationale for waiving this defect. This action will be logged and requires approval.
+                            </p>
+                            <div class="mt-4 text-left">
+                                <label for="rationale" class="block text-sm font-medium text-gray-700">Rationale</label>
+                                <textarea id="rationale" name="rationale" rows="3" class="shadow-sm focus:ring-primary focus:border-primary mt-1 block w-full sm:text-sm border border-gray-300 rounded-md p-2" placeholder="Enter justification..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-5 sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-3 sm:grid-flow-row-dense">
+                    <button type="button" onclick="approveWaive()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-base font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary sm:col-start-2 sm:text-sm">
+                        Approve & Waive
+                    </button>
+                    <button type="button" onclick="closeModal()" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary sm:mt-0 sm:col-start-1 sm:text-sm">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Mock Data ---
+        // 5 hardcoded defects: 3 in OK (Oklahoma), 2 in ND (North Dakota)
+        const defects = [
+            { id: 1, tract: 'T-101-A', state: 'OK', owner: 'Acme Resources', revenue: 125000, severity: 'High', waived: false },
+            { id: 2, tract: 'T-102-B', state: 'OK', owner: 'John Doe Trust', revenue: 45000, severity: 'Medium', waived: false },
+            { id: 3, tract: 'T-103-C', state: 'OK', owner: 'Smith Family LP', revenue: 12000, severity: 'Low', waived: false },
+            { id: 4, tract: 'T-201-X', state: 'ND', owner: 'Bakken Holdings', revenue: 250000, severity: 'High', waived: false },
+            { id: 5, tract: 'T-202-Y', state: 'ND', owner: 'Prairie Energy', revenue: 85000, severity: 'Medium', waived: false },
+        ];
+
+        // --- Constants ---
+        const INTEREST_RATE_OK = 0.12;
+        const INTEREST_RATE_ND = 0.18;
+
+        let currentWaiveId = null;
+
+        // --- Functions ---
+
+        // Format Currency
+        const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+        };
+
+        // Calculate Metrics
+        const calculateMetrics = () => {
+            let totalRevenueAtRisk = 0;
+            let totalInterestExposure = 0;
+
+            defects.forEach(defect => {
+                if (!defect.waived) {
+                    totalRevenueAtRisk += defect.revenue;
+
+                    const rate = defect.state === 'OK' ? INTEREST_RATE_OK : INTEREST_RATE_ND;
+                    // Assuming interest exposure is simple annual interest on the revenue at risk for this demo
+                    totalInterestExposure += defect.revenue * rate;
+                }
+            });
+
+            document.getElementById('metric-revenue').textContent = formatCurrency(totalRevenueAtRisk);
+            document.getElementById('metric-interest').textContent = formatCurrency(totalInterestExposure);
+        };
+
+        // Render Table
+        const renderTable = () => {
+            const tbody = document.getElementById('defect-table-body');
+            tbody.innerHTML = '';
+
+            defects.forEach(defect => {
+                const tr = document.createElement('tr');
+                tr.className = defect.waived ? 'bg-gray-50 opacity-60' : '';
+
+                // Severity Badge Logic
+                let severityClass = '';
+                if (defect.severity === 'High') severityClass = 'bg-red-100 text-red-800';
+                else if (defect.severity === 'Medium') severityClass = 'bg-yellow-100 text-yellow-800';
+                else severityClass = 'bg-green-100 text-green-800';
+
+                // Waive Button State
+                const btnState = defect.waived ? 'disabled cursor-not-allowed text-gray-400 border-gray-200' : 'text-primary border-primary hover:bg-blue-50';
+                const btnText = defect.waived ? 'Waived' : 'Waive';
+                const btnAction = defect.waived ? '' : `onclick="openModal(${defect.id})"`;
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${defect.tract}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${defect.state}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${defect.owner}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right font-mono">${formatCurrency(defect.revenue)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${severityClass}">
+                            ${defect.severity}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button ${btnAction} class="inline-flex items-center px-3 py-1 border text-xs font-medium rounded-md focus:outline-none transition-colors ${btnState}">
+                            ${btnText}
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+
+        // Modal Logic
+        const openModal = (id) => {
+            currentWaiveId = id;
+            document.getElementById('waive-modal').classList.remove('hidden');
+            document.getElementById('rationale').value = ''; // Clear text
+            document.getElementById('rationale').focus();
+        };
+
+        const closeModal = () => {
+            currentWaiveId = null;
+            document.getElementById('waive-modal').classList.add('hidden');
+        };
+
+        const approveWaive = () => {
+            if (currentWaiveId !== null) {
+                const rationale = document.getElementById('rationale').value;
+                if (!rationale.trim()) {
+                    alert("Please enter a rationale.");
+                    return;
+                }
+
+                // Update Data
+                const defect = defects.find(d => d.id === currentWaiveId);
+                if (defect) {
+                    defect.waived = true;
+                    defect.rationale = rationale; // Store it (even if not displayed)
+                }
+
+                // Refresh UI
+                calculateMetrics();
+                renderTable();
+                closeModal();
+            }
+        };
+
+        // DO Handoff Logic
+        const generateTCM = () => {
+            // Freeze UI
+            const lock = document.getElementById('digital-lock');
+            lock.classList.remove('hidden');
+            lock.classList.add('flex');
+
+            // Disable main scrolling
+            document.body.style.overflow = 'hidden';
+
+            console.log("TCM Generated. Workflow Locked.");
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            calculateMetrics();
+            renderTable();
+        });
+
+    </script>
+</body>
+</html>
